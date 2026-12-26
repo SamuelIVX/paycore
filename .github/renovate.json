@@ -93,6 +93,17 @@
             ],
             "automerge": true,
             "automergeType": "pr"
+        },
+        {
+            "matchManagers": [
+                "github-actions"
+            ],
+            "matchPackageNames": [
+                "SamuelIVX/workflows",
+                "SamuelIVX/workflows/**"
+            ],
+            "groupName": "shared-ci",
+            "automerge": false
         }
     ],
     "lockFileMaintenance": {
