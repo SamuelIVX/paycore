@@ -64,7 +64,7 @@ export interface RawPaystubRow {
 	state_tax: number | null;
 	benefit_deductions: number | null;
 	social_security: number | null;
-	medicare: number | null;
+	medicare?: number | null;
 	net_pay: number;
 	created_at: string | null;
 	payroll_runs: {
@@ -109,6 +109,8 @@ export interface PayStubRowProps {
  * ProcessedPaystub type/interface.
  */
 export interface ProcessedPaystub extends CheckData {
+	recorded: { deductions: number; difference: number } | null;
+	estimatedMedicare: boolean;
 	id: string;
 	period: string;
 	paidOn: string;

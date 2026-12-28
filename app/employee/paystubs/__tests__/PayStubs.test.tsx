@@ -219,6 +219,14 @@ describe('PayStubsPage', () => {
     });
 
     describe('Expand/Collapse Toggle', () => {
+        it('separates recorded deductions from estimates', async () => {
+            mockGetEmployeePaystubs.mockResolvedValue([makeRawPaystubRow({ medicare: undefined })]);
+            render(<PayStubsPage />);
+            expect(await screen.findByText('Recorded amounts')).toBeInTheDocument();
+            expect(screen.getByText('Medicare (estimated)')).toBeInTheDocument();
+            expect(screen.getByText(/Remaining difference/)).toBeInTheDocument();
+        });
+
         it('first card is expanded by default', async () => {
             const paystubs = [
                 makeRawPaystubRow({ id: 'payroll-1' }),

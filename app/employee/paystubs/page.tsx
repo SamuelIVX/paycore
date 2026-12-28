@@ -228,7 +228,7 @@ function PayStubCard({
                   isNegative
                 />
                 <PayStubRow
-                  label="Medicare"
+                  label={stub.estimatedMedicare ? "Medicare (estimated)" : "Medicare"}
                   current={stub.medicare}
                   ytd={stub.ytdMedicare}
                   isNegative
@@ -251,6 +251,23 @@ function PayStubCard({
           </div>
 
           <Separator />
+
+          <section className="px-6 py-4 text-sm space-y-2">
+            <h3 className="font-semibold">Recorded amounts</h3>
+            {stub.recorded ? (
+              <>
+                <p>Gross pay {money(stub.grossPay)} less recorded deductions {money(stub.recorded.deductions)}
+                  {" "}less net pay {money(stub.netPay)}</p>
+                <p className="font-medium">Remaining difference {stub.recorded.difference < 0 ? "−" : ""}{money(Math.abs(stub.recorded.difference))}</p>
+              </>
+            ) : (
+              <p>Comparison unavailable because some recorded amounts are missing or invalid.</p>
+            )}
+            <p className="text-muted-foreground">
+              Only federal tax, state tax, Social Security and benefits are included.
+              This comparison excludes Medicare and demo YTD estimates.
+            </p>
+          </section>
 
           <div className="px-6 py-4 bg-green-50 border-t">
             <div className="flex justify-between items-center">
