@@ -32,6 +32,25 @@ function stableNumber(seed: string, min: number, range: number): number {
   return min + (Math.abs(hash) % range);
 }
 
+/** Compare recorded amounts in cents before filling missing display fields. */
+function recordedAmounts(row: RawPaystubRow): ProcessedPaystub["recorded"] {
+  const values = [row.federal_tax, row.state_tax, row.social_security,
+    row.benefit_deductions, row.gross_pay, row.net_pay];
+  const cents: number[] = [];
+  for (const amount of values) {
+    if (typeof amount !== "number") return null;
+    const value = Math.round(amount * 100);
+    // Reserve enough precision for all six operands and the final currency display.
+    if (Math.abs(value) > Number.MAX_SAFE_INTEGER / 12 || value / 100 !== amount) {
+      return null;
+    }
+    cents.push(value);
+  }
+  const [federal, state, social, benefits, gross, net] = cents;
+  const deductions = federal + state + social + benefits;
+  return { deductions: deductions / 100, difference: (gross - deductions - net) / 100 };
+}
+
 /**
  * Normalizes a RawPaystubRow into ProcessedPaystub for PDF/list UI.
  * SECURITY: carries pay and address fields through to the PDF.
@@ -106,6 +125,8 @@ export function processPaystubData(row: RawPaystubRow): ProcessedPaystub {
   const paidOn = formatPaidOn(payrollRun?.run_date ?? row.created_at ?? null);
 
   return {
+    recorded: recordedAmounts(row),
+    estimatedMedicare: row.medicare == null,
     id: row.id,
     period,
     paidOn,

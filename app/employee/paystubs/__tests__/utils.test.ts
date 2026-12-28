@@ -193,3 +193,21 @@ describe('processPaystubData', () => {
         expect(result.medicare).toBe(43.50);
     });
 });
+describe('recorded pay comparison', () => {
+    const compare = (overrides: Partial<RawPaystubRow>) =>
+        processPaystubData(makeRawPaystubRow(overrides)).recorded;
+
+    it('uses only the four deductions returned by the employee query', () => {
+        expect(compare({ medicare: undefined })).toEqual({ deductions: 1175, difference: 43.5 });
+        expect(compare({ medicare: 900, ytd_gross: 10 })).toEqual({ deductions: 1175, difference: 43.5 });
+        expect(compare({ net_pay: 1825 })).toEqual({ deductions: 1175, difference: 0 });
+        expect(compare({ net_pay: 1825.01 })?.difference).toBe(-0.01);
+        expect(compare({ benefit_deductions: -10.01, net_pay: 1885.01 })?.difference).toBe(0);
+    });
+
+    it('reports unavailable values before display defaults can mask them', () => {
+        for (const federal_tax of [null, Infinity, NaN, 1.005, Number.MAX_SAFE_INTEGER]) {
+            expect(compare({ federal_tax })).toBeNull();
+        }
+    });
+});
